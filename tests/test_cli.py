@@ -50,7 +50,7 @@ class TestShowCommand:
         main(["show", str(path)])
 
         out = capsys.readouterr().out
-        assert "All routes in tested source files are covered" in out
+        assert "All routes are covered" in out
 
     def test_show_untested_routes(self, tmp_path, capsys):
         path = _write_results(tmp_path, {
@@ -71,6 +71,87 @@ class TestShowCommand:
         assert "Untested routes" in out
         assert "POST" in out
         assert "Untested: 1 route(s)" in out
+
+    def test_show_untested_routes_from_all_files_by_default(self, tmp_path, capsys):
+        """By default, untested routes from ALL source files are reported, not just tested ones."""
+        path = _write_results(tmp_path, {
+            "request_log": [["GET", "/items/", 200, "test_list"]],
+            "registered_endpoints": [
+                {
+                    "pattern": "^items/$",
+                    "methods": ["GET"],
+                    "view_name": "ItemViewSet",
+                    "source_file": "app/views.py",
+                },
+                {
+                    "pattern": "^users/$",
+                    "methods": ["GET", "POST"],
+                    "view_name": "UserViewSet",
+                    "source_file": "app/user_views.py",
+                },
+            ],
+        })
+
+        main(["show", str(path)])
+
+        out = capsys.readouterr().out
+        assert "Untested routes" in out
+        # Routes from user_views.py (untested file) should appear
+        assert "GET" in out
+        assert "POST" in out
+        assert "Untested: 2 route(s)" in out
+
+    def test_show_tested_files_only_excludes_untested_files(self, tmp_path, capsys):
+        """--tested-files-only should only report untested routes from files with at least one tested route."""
+        path = _write_results(tmp_path, {
+            "request_log": [["GET", "/items/", 200, "test_list"]],
+            "registered_endpoints": [
+                {
+                    "pattern": "^items/$",
+                    "methods": ["GET", "POST"],
+                    "view_name": "ItemViewSet",
+                    "source_file": "app/views.py",
+                },
+                {
+                    "pattern": "^users/$",
+                    "methods": ["GET", "POST"],
+                    "view_name": "UserViewSet",
+                    "source_file": "app/user_views.py",
+                },
+            ],
+        })
+
+        main(["show", str(path), "--tested-files-only"])
+
+        out = capsys.readouterr().out
+        assert "Untested routes (from tested source files)" in out
+        # Only POST /items/ from the tested source file should appear
+        assert "Untested: 1 route(s)" in out
+
+    def test_show_tested_files_only_all_covered(self, tmp_path, capsys):
+        """--tested-files-only with all routes covered in tested files shows the appropriate message."""
+        path = _write_results(tmp_path, {
+            "request_log": [["GET", "/items/", 200, "test_list"]],
+            "registered_endpoints": [
+                {
+                    "pattern": "^items/$",
+                    "methods": ["GET"],
+                    "view_name": "ItemViewSet",
+                    "source_file": "app/views.py",
+                },
+                {
+                    "pattern": "^users/$",
+                    "methods": ["GET"],
+                    "view_name": "UserViewSet",
+                    "source_file": "app/user_views.py",
+                },
+            ],
+        })
+
+        main(["show", str(path), "--tested-files-only"])
+
+        out = capsys.readouterr().out
+        assert "All routes in tested source files are covered" in out
 
     def test_show_missing_file(self, tmp_path, capsys):
         missing = tmp_path / ".route-coverage"

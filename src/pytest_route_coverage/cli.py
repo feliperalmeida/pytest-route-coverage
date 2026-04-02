@@ -79,12 +79,14 @@ def _show(args: argparse.Namespace) -> None:
                     route_tests.setdefault((i, method), []).append(test_id)
                 break
 
+    tested_files_only = getattr(args, "tested_files_only", False)
+
     # Route coverage by test
     print("=" * 60)
     print("Route coverage by test")
     print("=" * 60)
     for i, ep in enumerate(registered):
-        if ep["source_file"] not in hit_source_files:
+        if tested_files_only and ep["source_file"] not in hit_source_files:
             continue
         readable = re.sub(r"\(\?P<([^>]+)>[^)]*\)", r"{\1}", ep["pattern"])
         readable = readable.replace("^", "").rstrip("?$").rstrip("/")
@@ -98,7 +100,7 @@ def _show(args: argparse.Namespace) -> None:
     print()
     untested: list[tuple[str, str, str, str]] = []
     for i, ep in enumerate(registered):
-        if ep["source_file"] not in hit_source_files:
+        if tested_files_only and ep["source_file"] not in hit_source_files:
             continue
         for method in ep["methods"]:
             if (i, method) not in hit:
@@ -109,14 +111,20 @@ def _show(args: argparse.Namespace) -> None:
     print()
     if untested:
         print("=" * 60)
-        print("Untested routes (from tested source files)")
+        if tested_files_only:
+            print("Untested routes (from tested source files)")
+        else:
+            print("Untested routes")
         print("=" * 60)
         for method, path, view_name, source_file in sorted(untested, key=lambda x: (x[3], x[1], x[0])):
             print(f"  {method:7s} {path}  ({source_file})")
         print(f"\n  Untested: {len(untested)} route(s)")
     else:
         print("=" * 60)
-        print("All routes in tested source files are covered")
+        if tested_files_only:
+            print("All routes in tested source files are covered")
+        else:
+            print("All routes are covered")
         print("=" * 60)
 
 
@@ -174,6 +182,12 @@ def main(argv: list[str] | None = None) -> None:
         type=Path,
         default=Path(RESULTS_FILENAME),
         help=f"Path to the results file (default: {RESULTS_FILENAME})",
+    )
+    show_parser.add_argument(
+        "--tested-files-only",
+        action="store_true",
+        default=False,
+        help="Only report untested routes from source files that had at least one tested route.",
     )
 
     combine_parser = subparsers.add_parser("combine", help="Combine parallel route-coverage files.")
