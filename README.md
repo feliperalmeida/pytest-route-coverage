@@ -49,9 +49,11 @@ Untested routes
   Untested: 1 route(s)
 ```
 
-The plugin reports all untested routes by default. 
+By default, all untested routes are shown. Pass `--tested-files-only` to limit the report to source files that had at least one route tested - useful when running a subset of tests:
 
-The parameter `--tested-files-only` can be set if you'd like to report only untested routes from files that had at least one tested route. This can be helpful when you're modifying a specific set of files/routes and filtering them on `pytest` runs.
+```
+route-coverage show --tested-files-only
+```
 
 ## How it works
 
