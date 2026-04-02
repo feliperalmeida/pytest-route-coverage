@@ -9,14 +9,14 @@ authors = [
     { name = "Felipe R. de Almeida", email = "felipe@owasp.org" }
 ]
 
+dependencies = [
+    "pytest>=7.2.2",
+]
+
 [project.urls]
 Homepage = "https://github.com/feliperalmeida/pytest-route-coverage"
 Source = "https://github.com/feliperalmeida/pytest-route-coverage"
 Issues = "https://github.com/feliperalmeida/pytest-route-coverage/issues"
-
-dependencies = [
-    "pytest>=7.2.2",
-]
 
 [project.scripts]
 route-coverage = "pytest_route_coverage.cli:main"
