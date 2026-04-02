@@ -42,14 +42,18 @@ Route coverage by test
           - tests/test_views.py::test_list_fakes
 
 ============================================================
-Untested routes (from tested source files)
+Untested routes
 ============================================================
   POST    /fakes/  (app/views.py)
 
   Untested: 1 route(s)
 ```
 
-The plugin only reports untested routes from source files that had _at least one_ route tested. This avoids including routes from files you're not working at the moment.
+By default, all untested routes are shown. Pass `--tested-files-only` to limit the report to source files that had at least one route tested - useful when running a subset of tests:
+
+```
+route-coverage show --tested-files-only
+```
 
 ## How it works
 
