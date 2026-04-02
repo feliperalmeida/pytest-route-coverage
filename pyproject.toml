@@ -1,0 +1,44 @@
+[project]
+name = "pytest-route-coverage"
+version = "1.0.0"
+description = "pytest plugin to generate reports on routes coverage for web applications."
+readme = { "file" = "README.md", "content-type" = "text/markdown" }
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [
+    { name = "Felipe R. de Almeida", email = "felipe@owasp.org" }
+]
+
+[project.urls]
+Homepage = "https://github.com/feliperalmeida/pytest-route-coverage"
+Source = "https://github.com/feliperalmeida/pytest-route-coverage"
+Issues = "https://github.com/feliperalmeida/pytest-route-coverage/issues"
+
+dependencies = [
+    "pytest>=7.2.2",
+]
+
+[project.scripts]
+route-coverage = "pytest_route_coverage.cli:main"
+
+[project.entry-points.pytest11]
+route_coverage = "pytest_route_coverage.plugin"
+
+[dependency-groups]
+dev = [
+    "django>=4.2",
+    "djangorestframework>=3.14",
+    "pytest-django>=4.5",
+    "pytest-xdist>=3.0",
+    "tox>=4.0",
+    "tox-uv>=1.16",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.django_project.settings"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.10.8,<0.11.0"]
+build-backend = "uv_build"
